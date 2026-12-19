@@ -2,7 +2,7 @@
 
 面向 Steam Deck 的 Decky 插件：从 SMB 共享下载游戏文件夹，在游戏模式中选择启动程序，并将游戏添加到 Steam 的「非 Steam 游戏」库。
 
-**当前版本：0.1.1**
+**当前版本：0.1.2**
 
 配置 SMB → 浏览文件夹 → 下载到本地 → 选择 EXE → 添加到 Steam。
 
@@ -26,7 +26,7 @@
 
 ## 安装
 
-1. 从本仓库的 [Releases](https://github.com/Cool3Rocks/SMB-Download/releases) 获取安装包，版本 0.1.1 的文件名为 `SMB-Download-0.1.1.zip`。
+1. 从本仓库的 [Releases](https://github.com/Cool3Rocks/SMB-Download/releases) 获取安装包，版本 0.1.2 的文件名为 `SMB-Download-0.1.2.zip`。
 2. 使用 Decky Loader 的开发者插件安装功能安装 ZIP，具体入口以已安装的 Decky 版本为准。
 3. 也可手动解压，将包内的 `SMB-Download/` 文件夹放入 `/home/deck/homebrew/plugins/`。
 4. 手动部署后重启 Decky 服务：
@@ -118,15 +118,14 @@ pnpm run build
 python -B tools/build_smb_download.py
 ```
 
-打包结果为 `artifacts/SMB-Download.zip`，包内只有一个 `SMB-Download/` 插件目录。发布时可按版本重命名为 `SMB-Download-0.1.1.zip`。
+打包结果为 `artifacts/SMB-Download.zip`，包内只有一个 `SMB-Download/` 插件目录。发布时可按版本重命名为 `SMB-Download-0.1.2.zip`。
 
-打包脚本默认下载适用于 Linux x86_64 / CPython 3.11 的依赖；需要其他 Python 版本时，在新构建目录中使用：
+默认同时打包 Linux x86_64 / CPython 3.11 与 3.14 的原生依赖，支持 Decky 4.0.0 的 Python 3.14.8。生成 `SMB-Download.zip` 和 `SMB-Download-0.1.2.zip`。
 
-```bash
-python -B tools/build_smb_download.py --python-version 3.11
-```
+`_cffi_backend` 必须与 Python 小版本匹配。打包时验证两个版本的扩展文件；旧的单版本缓存不匹配时在临时目录重建，下载复用 pip 缓存。无需在 SteamOS 上运行 pip 或安装系统依赖。
 
-再次打包会复用 `py_modules/smb_download_vendor/` 中的依赖。更改依赖版本或目标 Python 版本后，请在干净的构建目录中重新生成。
+可重复指定目标：`python tools/build_smb_download.py --python-version 3.11 --python-version 3.14`。版本不包含补丁号。
+
 
 源码、测试和依赖锁文件应提交到仓库；`node_modules/`、`dist/`、打包依赖、安装包及本地运行数据已由 `.gitignore` 排除。安装包可单独作为 GitHub Release 附件发布。
 

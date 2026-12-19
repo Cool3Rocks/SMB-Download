@@ -19,9 +19,11 @@ python tools/build_smb_download.py
 
 输出 `artifacts/SMB-Download.zip`，ZIP 内只有 `SMB-Download/` 一个插件目录。
 前端、Python 后端及 Linux SMB 依赖均已打包，不需要在 SteamOS 安装系统软件、挂载 SMB 或提供 sudo 给插件。
-打包脚本默认按 Decky 官方构建使用的 CPython 3.11 / Linux x86_64 生成；其他运行时需在新构建目录中传入 `--python-version`。
-参考：[Decky 官方构建配置](https://github.com/SteamDeckHomebrew/decky-loader/blob/main/.github/workflows/build.yml)。
-第二次打包会沿用本地 `py_modules/smb_download_vendor`，无需重新联网。修改 Python 依赖时请使用新的构建目录。
+0.1.2 默认同时打包 CPython 3.11 和 3.14 的 Linux x86_64 原生依赖，兼容旧版 Decky 和使用 Python 3.14.8 的 Decky 4.0.0。
+`_cffi_backend` 的 cp311 与 cp314 扩展保留各自文件名，由 Python 自动选择，不能通过改名适配新版 Python。
+旧单版本缓存不匹配时在临时目录重建，保留原缓存；下载复用 pip 缓存。打包前验证原生扩展与共享依赖是否齐全。
+“检查 SMB 依赖”会显示运行时标识、原生文件及依赖清单，帮助诊断 Python 升级后的 ABI 不匹配。
+
 
 源代码入口为 `main.py`、`src/index.tsx`。项目仅保留 SMB 下载、Steam 入库/删除、亮屏控制以及相关依赖和测试。
 旧游戏库、模拟器、云盘、云存档、CRT、Rust 下载/解压内核及资源已删除。

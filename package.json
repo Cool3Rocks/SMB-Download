@@ -1,6 +1,6 @@
 {
   "name": "smb-download",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "SMB downloader for Steam Deck",
   "type": "module",
   "scripts": {

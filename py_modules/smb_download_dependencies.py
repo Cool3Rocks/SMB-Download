@@ -36,6 +36,15 @@ def dependency_status():
     result = dict(smb_available=False, smb_error="", python_version=platform.python_version(),
                   platform=platform.system() + " " + platform.machine(), vendor_path=vendor,
                   vendor_exists=os.path.isdir(vendor), extension_suffixes=importlib.machinery.EXTENSION_SUFFIXES)
+    result["runtime_cache_tag"] = sys.implementation.cache_tag
+    result["cffi_native_files"] = []
+    result["vendor_manifest"] = ""
+    try:
+        result["cffi_native_files"] = sorted(name for name in os.listdir(vendor) if name.startswith("_cffi_backend."))
+        with open(os.path.join(vendor, "bundled-wheels.txt"), encoding="utf-8") as stream:
+            result["vendor_manifest"] = stream.read()
+    except OSError:
+        pass
     result["stdlib_fallback"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "smb_download_stdlib")
     try:
         client = load_smbclient()
